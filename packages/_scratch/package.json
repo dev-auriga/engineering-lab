@@ -1,0 +1,8 @@
+{
+  "name": "@lab/scratch",
+  "private": true,
+  "devDependencies": {
+    "@lab/config-tsconfig": "workspace:*",
+    "@types/node": "^26.6.6"
+  }
+}
