@@ -41,3 +41,10 @@ follow-up
 1. valid as both 1 and 1.5 are positive numbers
 2. the number check will fail for empty value, as z.number() rejects any value other than number (even though the value is stringified version of number)
 3. didn't understood the requirement
+
+
+## 2026-11-15 · Contracts: what I learned
+- **Types vs schemas:** TypeScript `number` can't tell 1 from 1.5. The `int` rule exists only in the schema and only runs at runtime.
+- **Coerce order:** convert first, then check the rules. `Number("")` is 0, so a blank `delay` becomes 0 (passes `min(0)`) and a blank `count` becomes 0 (fails `min(1)`).
+- **Decision:** a blank `delay` stays accepted as 0, because it's a dev-only knob, and a test pins it. Alternative rejected for now: treat blank as missing with `z.preprocess`.
+- **Mistake I caught:** my tests used `title` but the schema field is `name`, so a test failed for the wrong reason. Read the whole output, not just pass or fail.
