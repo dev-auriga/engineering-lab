@@ -12,6 +12,32 @@ describe("ItemSchema",()=>{
     it("rejects a missing title", () => {
         expect(ItemSchema.safeParse({ id: 1 }).success).toBe(false);
   });
+  it("scratch: what happens with 1.5?", () => {
+  const result = ItemSchema.safeParse({ id: 1.5, name: "x" });
+  if (!result.success) {
+    expect(result.error.issues).toMatchInlineSnapshot(`
+      [
+        {
+          "code": "invalid_type",
+          "expected": "int",
+          "format": "safeint",
+          "message": "Invalid input: expected int, received number",
+          "path": [
+            "id",
+          ],
+        },
+        {
+          "code": "invalid_type",
+          "expected": "string",
+          "message": "Invalid input: expected string, received undefined",
+          "path": [
+            "name",
+          ],
+        },
+      ]
+    `);
+  }
+});
 });
 
 describe("ItemsResponseSchema", () => {
@@ -30,5 +56,33 @@ describe("ItemsQuerySchema", () => {
   });
   it("rejects a huge count", () => {
     expect(ItemsQuerySchema.safeParse({ count: "99999" }).success).toBe(false);
+  });
+  it("scratch: empty delay and count", () => {
+    expect(ItemsQuerySchema.safeParse({ delay: "" })).toMatchInlineSnapshot(`
+      {
+        "data": {
+          "count": 50,
+          "delay": 0,
+        },
+        "success": true,
+      }
+    `);
+    expect(ItemsQuerySchema.safeParse({ count: "" })).toMatchInlineSnapshot(`
+      {
+        "error": [ZodError: [
+        {
+          "origin": "number",
+          "code": "too_small",
+          "minimum": 1,
+          "inclusive": true,
+          "path": [
+            "count"
+          ],
+          "message": "Too small: expected number to be >=1"
+        }
+      ]],
+        "success": false,
+      }
+    `);
   });
 });
