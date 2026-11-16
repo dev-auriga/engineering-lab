@@ -1,0 +1,4 @@
+{
+  "extends": "@lab/config-tsconfig/node.json",
+  "include": ["src"]
+}

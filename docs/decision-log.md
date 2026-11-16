@@ -42,9 +42,27 @@ follow-up
 2. the number check will fail for empty value, as z.number() rejects any value other than number (even though the value is stringified version of number)
 3. didn't understood the requirement
 
+## parse vs safeParse
+- **parse** → guard. Returns the data, or **throws**. Use when bad input means a bug (my own response, test data).
+- **safeParse** → informer. Returns `{ success, data }` or `{ success: false, error }`, never throws. Use when bad input is normal (requests from outside).
+- **Rule:** is bad input a bug here, or a normal thing?
+- **In mock-api:** query → `safeParse` → 400. My own response → `parse`, so a failure means *my* bug.
+- **Gotcha I hit:** `safeParse(...).delay` doesn't exist. The values live under `.data`.
+
 
 ## 2026-11-15 · Contracts: what I learned
 - **Types vs schemas:** TypeScript `number` can't tell 1 from 1.5. The `int` rule exists only in the schema and only runs at runtime.
 - **Coerce order:** convert first, then check the rules. `Number("")` is 0, so a blank `delay` becomes 0 (passes `min(0)`) and a blank `count` becomes 0 (fails `min(1)`).
 - **Decision:** a blank `delay` stays accepted as 0, because it's a dev-only knob, and a test pins it. Alternative rejected for now: treat blank as missing with `z.preprocess`.
 - **Mistake I caught:** my tests used `title` but the schema field is `name`, so a test failed for the wrong reason. Read the whole output, not just pass or fail.
+
+## 2026-11-16 · Why `/bump` is a POST, not a GET
+
+- **Decision:** `POST /bump` increments the in-memory `version`.
+- **Why:** `GET` promises the request is *safe*: it only reads, so anyone may call it any number of times, or not at all. `/bump` changes server state, so it can't make that promise.
+- **What would go wrong as a GET:**
+  - extra bumps from callers that fire GETs by themselves (prefetching, crawlers, link previews) or retry them;
+  - skipped bumps if a cache replays a stored answer and the request never reaches the server.
+- **Not the reason:** having a body. `/bump` sends none. The method says what the request *means*.
+- **Alternative rejected:** `PUT /version` with a number. The client would have to know the current value first, and "add one" is an action, which fits POST.
+- **Mistake I made:** (fill in after the checks: what did `version++` return, and why?)
