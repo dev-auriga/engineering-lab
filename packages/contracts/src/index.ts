@@ -1,5 +1,4 @@
 import {z} from "zod";
-import { version } from "zod/v4/core";
 
 // One row in the list
 export const ItemSchema = z.object({

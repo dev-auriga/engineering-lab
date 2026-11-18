@@ -66,3 +66,31 @@ follow-up
 - **Not the reason:** having a body. `/bump` sends none. The method says what the request *means*.
 - **Alternative rejected:** `PUT /version` with a number. The client would have to know the current value first, and "add one" is an action, which fits POST.
 - **Mistake I made:** (fill in after the checks: what did `version++` return, and why?)
+
+
+## 2026-11-17 · CORS & Origins
+- **Why a specific origin instead of ***: `*` is acceptable in a lab, but a specific origin is the better habit, and * can’t be used together with cookies, which matters when you add auth in Q3.
+- **Rejected alternative**: Vite’s dev proxy makes requests same-origin and hides CORS entirely, but only in dev. Real deployments still face it.
+- **Heads-up**: a browser POST with a JSON body or custom headers triggers an OPTIONS “preflight” first. Your page only does GET for now, so it doesn’t matter yet.
+
+## 2026-11-18 · feature-items + csr-vite baseline
+
+### Peer dependency
+- What `peerDependencies: react` means, and what breaks without it:
+
+### safeParse in the browser
+- Why `safeParse`, not `parse`, for the response from the server:
+
+### CORS
+- What it is, in my words:
+- Why a specific origin instead of `*`:
+- Alternative rejected (Vite dev proxy) and why:
+
+### CSR baseline observations
+| | count=50 | count=2000 |
+|---|---|---|
+| `/items` response size | 1.9kB| 70.1kB|
+| `/items` response time | 25ms| 31ms|
+| `<li>` elements in the DOM | 50| 2000|
+| Button click feels (with 4x CPU slowdown) | slow| very slow and laggy|
+| View Source shows | no items| no items|
