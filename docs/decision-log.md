@@ -92,9 +92,15 @@ follow-up
 | `/items` response size | 1.9kB| 70.1kB|
 | `/items` response time | 18ms| 31ms|
 | `<li>` elements in the DOM | 50 li items| 2000 li items|
-| Button click feels | INP: 32ms| INP: 578ms|
-| Button click feels (with 4x CPU slowdown) | INP: 78ms| INP: 1834ms|
-| Separate Counter click feels | INP: 24ms| INP: 37ms|
-| Separate Counter click feels (with 4x CPU slowdown) | INP: 24ms| INP: 32ms|
-| View Source shows | an empty <div id="root"> and a script tag| n empty <div id="root"> and a script tag|
+| Button Click interaction time | INP: 32ms| INP: 578ms|
+| Button click interaction time (with 4x CPU slowdown) | INP: 78ms| INP: 1834ms|
+| Counter click interaction time | INP: 24ms| INP: 37ms|
+| Counter click interaction time (with 4x CPU slowdown) | INP: 24ms| INP: 32ms|
+| View Source shows | an empty <div id="root"> and a script tag| an empty <div id="root"> and a script tag|
+
+From the table
+- the click cost no longer depends on list size;
+- throttling only multiplies compute-bound work;
+- the noise floor is about ±10 ms;
+- the original design fails INP at 2000 rows even on a fast machine.
 
