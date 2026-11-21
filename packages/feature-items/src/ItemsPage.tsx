@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ItemsResponseSchema, type ItemsResponse } from "@lab/contracts";
 import styles from "./ItemsPage.module.css";
+import Counter from "./Counter";
 
 type Props = { apiBaseUrl: string; count?: number };
 
@@ -60,6 +61,8 @@ function ItemsPage({ apiBaseUrl, count = 50 }: Props) {
     <div className={styles.page} data-status={apiState.status}>
       <h1>Items </h1>
       <button onClick={() => setClick(click + 1)}>Clicked {click} times</button>
+      <br/>
+      <Counter/>
       {apiState.status === "loading" && (
         <>
           <p>API Status: {apiState.status}</p>
