@@ -128,3 +128,65 @@ Turborepo
 | `packages/config-tsconfig/base.json` | all 4 | all 4 | the config package is a dependency of every package |
 | canary: `const x: number = "a";` in `csr-vite`'s `App.tsx` | `csr-vite` fails| `csr-vite` re-ran, but failed | Proves the `tsconfig.app.json` fix. Before it, this check passed while checking nothing. Also showed the template’s stricter rules (`noUnusedLocals`)|
 | canary: a type error in `contracts` | `contracts` re-ran| `contracts` re-ran, but failed | `contracts` failed first; `feature-items`, `mock-api` and `csr-vite` never ran, because they wait on `contracts’` typecheck|
+
+## 2026-11-21 · Pin TypeScript to 6.0.x (8a)
+
+**Problem**
+- `typescript-eslint` (latest 8.73.0) declares peer `typescript >=4.8.4 <6.1.0`, so it doesn't support TypeScript 7.
+- TypeScript 7 doesn't expose the programmatic compiler API that `typescript-eslint` relies on (per the `typescript-eslint issue #12518`).
+- The workspace had two copies, so packages were checked by two different compilers.
+
+| Package | Who uses it | Before | After |
+| --- | --- | --- | --- |
+| Root (`engineering-lab`) | contracts, mock-api, feature-items (found by walking up the folder tree) | `7.0.2` | `6.0.3` |
+| `@lab/csr-vite` | Vite template, typescript-eslint | `6.0.3` | `6.0.3` |
+| Copies in workspace | n/a | 2 | 1 |
+
+
+one version, 6.0.3 (`pnpm why -r typescript` shows a single line). Pinned with `~6.0.3` at the root and in csr-vite.
+
+**Decision:** pin `typescript@~6.0.3` at the root and in `@lab/csr-vite`.
+
+**Prediction vs result:** I predicted all cache misses because the dependencies changed. Result: 4 of 4 missed, as predicted. `csr-vite` also missed even though its own version didn't change, so root dependencies seem to be part of the hash. A root dependency change invalidates everything
+
+**Gave up:** TypeScript 7's faster native compiler.
+**Revisit when:** typescript-eslint's peer range includes 7. Check with `pnpm view typescript-eslint peerDependencies`.
+
+
+## 2026-11-21: Cache experiments (lint)
+
+| Change | My prediction | Actual | Why |
+| --- | --- | --- | --- |
+| Add `no-console` to config-eslint (with `^lint`) | all 3 re-run | all 3 re-ran | I was right |
+| Revert the rule | hit | hit, same hash `6f14a9c102eb1931` | cache is addressed by content |
+| Remove `^lint` from turbo.json | miss | miss | task definition changed |
+| Add `no-console` again (with `{}`) | re-run | **hit, same hash `35ee50b973cb67e6`: stale** | I assumed Turbo knows the config changed; it only sees declared inputs |
+| Same, run ESLint directly | - | warning appears at server.ts:52 | proves the cached result was wrong |
+| Add `inputs` (rule present) | miss | miss, `no-console` warning appears again | turbo.json changed AND a new input was added; this run alone doesn't prove the input works |
+| Remove rule | miss | miss (hash `5b6b…`) | only config-eslint/index.js changed → Turbo sees it → **this proves the input works** |
+| Run again | hit | hit (hash `5b6b…`) | run 2 stored the result for exactly this state |
+
+**Lesson:** a cache hit is only trustworthy if every file that can change the result is
+an input. When a config lives in another package, I must declare it, or let `dependsOn`
+carry it (and know that is what is doing the work).
+
+## Decision: how lint sees the shared config
+**Chosen:** explicit `inputs` (option B), not `^lint`.
+**Why:** lint doesn't need other packages' lint to finish first (no type-aware rules);
+it only needs to re-run when the shared config changes. `inputs` says exactly that.
+**Rejected:** `^lint`. It also worked, but it hides the real reason and forces ordering.
+**Revisit when:** I add type-aware rules. Then lint does depend on other packages' types.
+**Open question:** the same gap may exist for `typecheck` and `base.json`. Test it.
+
+
+## 2026-11-21: Does typecheck have the same stale-cache gap?
+
+| Step | Result | Why |
+| --- | --- | --- |
+| Run on unchanged repo | all hit | nothing changed |
+| Add `noUnusedLocals` to base.json | all 4 miss | `^typecheck` carries the config change |
+| Run again | all 4 hit | the previous run stored this state |
+
+**Conclusion:** no gap for typecheck. The shared config is reached through `^typecheck`.
+I only know that this works from the experiment, not from the docs.
+**Decision on `noUnusedLocals`:** (keep or revert, and your reason)
