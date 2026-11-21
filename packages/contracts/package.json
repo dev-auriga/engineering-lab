@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts"
   }, "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "zod": "^4.6.7"

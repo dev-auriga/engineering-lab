@@ -13,7 +13,7 @@ app.use((_req, res, next) => {
   next();
 });
 
-let version = 0
+let version = 0 // not the api version, just a version number that increments on POST /bump
 
 // Health check endpoint
 app.get('/health', (_req,res)=>{
