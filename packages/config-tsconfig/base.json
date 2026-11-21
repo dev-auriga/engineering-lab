@@ -10,5 +10,6 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "noUnusedLocals": true
   }
 }
