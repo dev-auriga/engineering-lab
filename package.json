@@ -6,7 +6,7 @@
     "test": "turbo run test",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "lint": "turbo lint"
+    "lint": "turbo"
   },
   "devDependencies": {
     "turbo": "^2.11.13",
