@@ -2,7 +2,11 @@
   "tasks": {
     "typecheck": { "dependsOn": ["^typecheck"] },
     "lint": {
-      "dependsOn": ["^lint"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/config-eslint/index.js",
+        "$TURBO_ROOT$/packages/config-eslint/package.json"
+      ]
     },
     "test": {},
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
