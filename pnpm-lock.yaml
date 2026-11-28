@@ -188,6 +188,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.15.0)
+      '@lab/config-eslint':
+        specifier: workspace:*
+        version: link:../../packages/config-eslint
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
@@ -264,6 +267,12 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.15.0)
+      eslint-plugin-react-hooks:
+        specifier: ^7.1.1
+        version: 7.1.1(eslint@10.15.0)
+      globals:
+        specifier: ^17.14.0
+        version: 17.14.0
       typescript-eslint:
         specifier: ^8.72.2
         version: 8.72.2(eslint@10.15.0)(typescript@6.0.3)
@@ -295,12 +304,18 @@ importers:
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
+      '@lab/config-eslint':
+        specifier: workspace:*
+        version: link:../config-eslint
       '@lab/config-tsconfig':
         specifier: workspace:*
         version: link:../config-tsconfig
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
+      eslint:
+        specifier: ^10.15.0
+        version: 10.15.0
       react:
         specifier: ^19.0.0
         version: 19.3.1
