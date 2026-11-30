@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-const x: number = "a";
-
 // Schema of One item (row) in the list 
 export const ItemSchema = z.object({
    id: z.number().int().positive(),
