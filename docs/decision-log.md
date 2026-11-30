@@ -266,3 +266,12 @@ With `lint: {}` and no `inputs`, editing the shared config gave a **stale cache 
 
 **Cost:** any new shared-config file must be added to `inputs`, or a stale hit hides the change.
 **Revisit when:** I add type-aware rules, where lint does depend on other packages' types.
+
+
+## 2026-11-30: CI with GitHub Actions
+**What it does:** on every push to `main` and every pull request, a clean machine runs
+install (frozen lockfile), lint, typecheck, test, build.
+**First run failed:** `.nvmrc` was missing from the repo. It was only on my laptop (or never existed).
+**Fix / decision:** `.nvmrc` = `22` (major pin). Reason: ...
+**Break test:** I predicted ..., CI showed ...
+**Open question:** lint warnings don't fail CI. Should they?
