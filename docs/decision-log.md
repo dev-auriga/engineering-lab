@@ -152,6 +152,9 @@ one version, 6.0.3 (`pnpm why -r typescript` shows a single line). Pinned with `
 **Gave up:** TypeScript 7's faster native compiler.
 **Revisit when:** typescript-eslint's peer range includes 7. Check with `pnpm view typescript-eslint peerDependencies`.
 
+Last checked 2026-12-10: peer range unchanged (`<6.1.0`); TypeScript latest 7.0.2, 7.1 at release candidate.
+Re-check around 2027-01-10 (or when 7.1 goes stable).
+
 
 ## 2026-11-21: Cache experiments (lint)
 
