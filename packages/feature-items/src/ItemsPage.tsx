@@ -3,14 +3,14 @@ import { ItemsResponseSchema, type ItemsResponse } from "@lab/contracts";
 import styles from "./ItemsPage.module.css";
 import Counter from "./Counter";
 
-type Props = { apiBaseUrl: string; count?: number };
+type Props = { apiBaseUrl: string; count?: number, delay?: number };
 
 type ApiState =
   | { status: "loading" }
   | { status: "error"; error: string }
   | { status: "success"; data: ItemsResponse };
 
-function ItemsPage({ apiBaseUrl, count = 50 }: Props) {
+function ItemsPage({ apiBaseUrl, count = 50, delay = 0 }: Props) {
   // state: the data, an error message, the click count
   const [click, setClick] = useState(0);
   const [apiState, setApiState] = useState<ApiState>({
@@ -22,7 +22,7 @@ function ItemsPage({ apiBaseUrl, count = 50 }: Props) {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch(`${apiBaseUrl}/items?count=${count}`);
+        const response = await fetch(`${apiBaseUrl}/items?count=${count}&delay=${delay}`);
         // Error handling for non-200 responses
         if (!response.ok) {
           setApiState({

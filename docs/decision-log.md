@@ -314,3 +314,6 @@ ESLint did not report the type error. It reported a side effect (an unused varia
 3. **`packages/_scratch`:** keep or delete (carried over from the Turborepo step).
 4. **csr-vite cleanup:** remove devDependencies that `config-eslint` now provides, and decide whether
    `csr-vite` should extend the shared tsconfig.
+
+### CSR-Vite App Bundle size (2026-12-11)
+`@lab/csr-vite:build: dist/assets/index-CoE2VT8J.js   305.68 kB │ gzip: 92.94 kB`

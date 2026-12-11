@@ -2,14 +2,18 @@ import express from 'express';
 import { BumpResponseSchema, ItemsQuerySchema, ItemsResponseSchema } from '@lab/contracts';
 
 const APP_PORT = 4000;
-const ALLOWED_ORIGIN = "http://localhost:5173";
+const ALLOWED_ORIGINS = ["http://localhost:5173", "http://localhost:4173"];
 
 const app = express()
 
 app.use(express.json());
 
 app.use((_req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  const origin = _req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
   next();
 });
 
