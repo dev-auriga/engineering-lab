@@ -72,3 +72,10 @@ FCP was about 1.92 s (one reading): the first paint is the heading "Items".
 - `react-hooks/exhaustive-deps` caught a real bug: `delay` was missing from the `useEffect` dependency array.
 
 **Not measured yet:** INP (click speed) on the production build; FCP over several runs.
+
+**INP (click speed):** 35 ms on the production build (50 items, the "Clicked N times" button that re-renders the list,
+CPU 4x). Good (under 200 ms). Not directly comparable with my earlier dev-server numbers (different button, 2000 rows).
+
+**Time until the first working button:** about 1.9 s, the same as FCP. In CSR the button appears when the JavaScript
+runs, and it works immediately because React created it. SSR will break this: the button will show earlier but
+won't respond until hydration finishes.
