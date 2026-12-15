@@ -3,7 +3,7 @@ import { ItemsResponseSchema, type ItemsResponse } from "@lab/contracts";
 import styles from "./ItemsPage.module.css";
 import Counter from "./Counter";
 
-type Props = { apiBaseUrl: string; count?: number, delay?: number };
+type Props = { apiBaseUrl: string; count?: number; delay?: number };
 
 type ApiState =
   | { status: "loading" }
@@ -22,7 +22,9 @@ function ItemsPage({ apiBaseUrl, count = 50, delay = 0 }: Props) {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch(`${apiBaseUrl}/items?count=${count}&delay=${delay}`);
+        const response = await fetch(
+          `${apiBaseUrl}/items?count=${count}&delay=${delay}`,
+        );
         // Error handling for non-200 responses
         if (!response.ok) {
           setApiState({
@@ -53,7 +55,13 @@ function ItemsPage({ apiBaseUrl, count = 50, delay = 0 }: Props) {
       }
     };
     fetchData();
-  }, [apiBaseUrl, count]);
+  }, [apiBaseUrl, count, delay]);
+
+  useEffect(() => {
+    if (apiState.status === "success") {
+      performance.mark("items-rendered");
+    }
+  }, [apiState.status]);
 
   return (
     // render: loading / error / a header with version and generatedAt / the list / the counter button
@@ -61,8 +69,8 @@ function ItemsPage({ apiBaseUrl, count = 50, delay = 0 }: Props) {
     <div className={styles.page} data-status={apiState.status}>
       <h1>Items </h1>
       <button onClick={() => setClick(click + 1)}>Clicked {click} times</button>
-      <br/>
-      <Counter/>
+      <br />
+      <Counter />
       {apiState.status === "loading" && (
         <>
           <p>API Status: {apiState.status}</p>

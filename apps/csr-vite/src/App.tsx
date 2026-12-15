@@ -5,7 +5,7 @@ function App() {
   return (
     <>
     <div>CSR Vite App</div>
-    <ItemsPage apiBaseUrl="http://localhost:4000" count={2000} delay={1500} />
+    <ItemsPage apiBaseUrl="http://localhost:4000" count={50} delay={1500} />
     </>
   )
 }
