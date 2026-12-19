@@ -42,4 +42,7 @@
 `@lab/csr-vite:build: dist/assets/index-CoE2VT8J.js   305.68 kB │ gzip: 92.94 kB`
 
 
-## 2026-12-11 · CSR baseline on a production build (Week 1)
+## 2026-12-11 · [CSR baseline on a production build (Week 1)](./decision-logs/csr-vite.md)
+
+
+## 2026-12-19 · [Manual SSR, part 1: server HTML and hydration](./decision-logs//manual_ssr.md)
