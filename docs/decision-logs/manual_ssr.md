@@ -8,3 +8,8 @@
 - **Decision:** SSR lives in `apps/ssr-lab` inside the monorepo, so CI covers it and it can reuse
   `contracts` and `feature-items`. Client bundle has a fixed name (`client.js`) for now; revisit when caching matters.
 - Client bundle: 68.4 kB gzip (mostly React).
+- **Hydration mismatch:** `Math.random()` in a component gave the server and browser different text →
+  React error #418, the server HTML for that part was thrown away and re-rendered in the browser.
+  ESLint (react-hooks) flagged it before it even ran.
+- **Fix:** the server creates the value once, renders with it, and sends it in the page
+  (`window.__INITIAL__`). The browser hydrates with the same value. Same pattern will carry the items data.
