@@ -45,4 +45,6 @@
 ## 2026-12-11 · [CSR baseline on a production build (Week 1)](./decision-logs/csr-vite.md)
 
 
-## 2026-12-19 · [Manual SSR, part 1: server HTML and hydration](./decision-logs//manual_ssr.md)
+## 2026-12-19 · [Manual SSR, part 1: server HTML and hydration](./decision-logs/manual_ssr.md)
+
+## 2026-12-24 · [Manual SSR, part 2: real data on the server](./decision-logs/manual_ssr.md)

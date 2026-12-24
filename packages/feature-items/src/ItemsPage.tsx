@@ -3,23 +3,24 @@ import { ItemsResponseSchema, type ItemsResponse } from "@lab/contracts";
 import styles from "./ItemsPage.module.css";
 import Counter from "./Counter";
 
-type Props = { apiBaseUrl: string; count?: number; delay?: number };
+type Props = { apiBaseUrl: string; count?: number; delay?: number; initialData?: ItemsResponse };
 
 type ApiState =
   | { status: "loading" }
   | { status: "error"; error: string }
   | { status: "success"; data: ItemsResponse };
 
-function ItemsPage({ apiBaseUrl, count = 50, delay = 0 }: Props) {
+function ItemsPage({ apiBaseUrl, count = 50, delay = 0, initialData }: Props) {
   // state: the data, an error message, the click count
   const [click, setClick] = useState(0);
-  const [apiState, setApiState] = useState<ApiState>({
-    status: "loading",
-  });
+  const [apiState, setApiState] = useState<ApiState>(
+  initialData ? { status: "success", data: initialData } : { status: "loading" }
+);
 
   // useEffect: fetch `${apiBaseUrl}/items?count=${count}`, then check the JSON
   //            with the schema (data from the network is a stranger: parse or safeParse?)
   useEffect(() => {
+    if (initialData) return;
     const fetchData = async () => {
       try {
         const response = await fetch(
@@ -55,7 +56,7 @@ function ItemsPage({ apiBaseUrl, count = 50, delay = 0 }: Props) {
       }
     };
     fetchData();
-  }, [apiBaseUrl, count, delay]);
+  }, [apiBaseUrl, count, delay, initialData]);
 
   useEffect(() => {
     if (apiState.status === "success") {

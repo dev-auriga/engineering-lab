@@ -13,3 +13,17 @@
   ESLint (react-hooks) flagged it before it even ran.
 - **Fix:** the server creates the value once, renders with it, and sends it in the page
   (`window.__INITIAL__`). The browser hydrates with the same value. Same pattern will carry the items data.
+
+
+## 2026-12-24 · Manual SSR, part 2: real data on the server
+
+- **Node can't import CSS.** `ItemsPage.module.css` crashed `tsx` (`ERR_UNKNOWN_FILE_EXTENSION`).
+  CSS modules are a bundler feature, so Vite builds the server code too
+  (`vite build --ssr` → `dist/server/entry-server.js`), and `server.tsx` imports the built file.
+- **`useEffect` never runs on the server**, so the first render was stuck at "Loading...".
+  Fix: the server fetches first and passes `initialData`; `ItemsPage` skips its fetch when it has data.
+- **SSR moves the data wait instead of removing it:** TTFB 5 ms (CSR) → 1.67 s (SSR)
+  = 1.5 s data delay + fetch + render. I guessed 3 s. The user sees a blank tab, then the full list at once.
+- **Cost of the untyped import:** the `as` line in `server.tsx` must be updated by hand
+  when `entry-server.tsx` changes.
+- **Not done yet:** `/items` has no CSS and no client JavaScript, so it's unstyled and its buttons don't work.
