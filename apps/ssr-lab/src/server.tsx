@@ -37,6 +37,8 @@ app.get("/items", async (_req, res)=> {
         <html lang="en">
         <head><meta charset="UTF-8" /><title>SSR lab - Items</title></head>
         <body><div id="root">${html}</div></body>
+        <script>window.__ITEMS__ = ${JSON.stringify(parsed.data).replace(/</g, "\\u003c")}</script>
+        <script type="module" src="/items.js"></script>
         </html>`,
   );
 })

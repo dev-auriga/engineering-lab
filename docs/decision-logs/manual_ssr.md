@@ -27,3 +27,5 @@
 - **Cost of the untyped import:** the `as` line in `server.tsx` must be updated by hand
   when `entry-server.tsx` changes.
 - **Not done yet:** `/items` has no CSS and no client JavaScript, so it's unstyled and its buttons don't work.
+- **Hydrated `/items`:** server embeds the data (`window.__ITEMS__`, `<` escaped against script injection),
+  `entry-items.tsx` hydrates `ItemsPage` with it. Buttons work, no mismatch.
