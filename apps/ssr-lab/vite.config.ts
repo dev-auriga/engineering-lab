@@ -13,8 +13,14 @@ export default defineConfig(({ isSsrBuild }) => ({
     : {
         outDir: "dist/client",
         rollupOptions: {
-           input: { client: "src/entry-client.tsx", items: "src/entry-items.tsx" },
-          output: { entryFileNames: "[name].js" }
+          input: {
+            client: "src/entry-client.tsx",
+            items: "src/entry-items.tsx",
+          },
+          output: {
+            entryFileNames: "[name].js",
+            assetFileNames: "[name][extname]",
+          },
         },
       },
 }));

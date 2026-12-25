@@ -29,3 +29,8 @@
 - **Not done yet:** `/items` has no CSS and no client JavaScript, so it's unstyled and its buttons don't work.
 - **Hydrated `/items`:** server embeds the data (`window.__ITEMS__`, `<` escaped against script injection),
   `entry-items.tsx` hydrates `ItemsPage` with it. Buttons work, no mismatch.
+  - **CSS on `/items`:** linked `items.css` (fixed name). It holds only `ItemsPage.module.css`;
+  the dark theme and centring come from csr-vite's own global CSS, so the SSR page looks plainer.
+  Feature styles travel with the feature; page-wide styles stay in the app.
+- **Shared chunk:** with two client entries, Vite split React into `assets/jsx-runtime-*.js` (68.3 kB gzip).
+  `/items` downloads items.js 24.8 + shared 68.3 ≈ 93 kB gzip, about the same as CSR (92.9 kB).

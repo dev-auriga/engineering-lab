@@ -15,12 +15,16 @@ app.get("/", (_req, res) => {
   const html = renderToString(<App value={value} />);
   res.send(
     `<!doctype html>
-        <html lang="en">
-        <head><meta charset="UTF-8" /><title>SSR lab</title></head>
-        <body><div id="root">${html}</div></body>
-        <script>window.__INITIAL__ = ${JSON.stringify({ value })}</script>
-        <script type="module" src="/client.js"></script>
-        </html>`,
+      <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <title>SSR lab</title>
+        </head>
+        <body><div id="root">${html}</div>
+          <script>window.__INITIAL__ = ${JSON.stringify({ value })}</script>
+          <script type="module" src="/client.js"></script>
+        </body>
+      </html>`,
   );
 });
 
@@ -34,12 +38,17 @@ app.get("/items", async (_req, res)=> {
   const html = renderItems(parsed.data);
   res.send(
     `<!doctype html>
-        <html lang="en">
-        <head><meta charset="UTF-8" /><title>SSR lab - Items</title></head>
-        <body><div id="root">${html}</div></body>
-        <script>window.__ITEMS__ = ${JSON.stringify(parsed.data).replace(/</g, "\\u003c")}</script>
-        <script type="module" src="/items.js"></script>
-        </html>`,
+      <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <title>SSR lab - Items</title>
+          <link rel="stylesheet" href="/items.css" />
+        </head>
+        <body><div id="root">${html}</div>
+          <script>window.__ITEMS__ = ${JSON.stringify(parsed.data).replace(/</g, "\\u003c")}</script>
+          <script type="module" src="/items.js"></script>
+        </body>
+      </html>`,
   );
 })
 
