@@ -34,3 +34,17 @@
   Feature styles travel with the feature; page-wide styles stay in the app.
 - **Shared chunk:** with two client entries, Vite split React into `assets/jsx-runtime-*.js` (68.3 kB gzip).
   `/items` downloads items.js 24.8 + shared 68.3 ≈ 93 kB gzip, about the same as CSR (92.9 kB).
+
+### SSR vs CSR, measured (production, Guest window, Slow 4G, CPU 4x Down, count 50, delay 1500, 5 runs, medians)
+| | CSR | SSR |
+| --- | --- | --- |
+| TTFB | 0.005 s | 1.52 s |
+| FCP | 1.92 s | 2.15 s |
+| LCP / list visible | 3.55 s | 2.15 s |
+| Buttons work | ≈ 1.92 s | 4.47 s (hydration done) |
+
+- Predicted SSR's LCP would be earlier: ✔ (1.4 s earlier).
+- **Hydration gap:** about 2.3 s where the page looks ready but clicks do nothing
+  (JS download ≈ 93 kB gzip on Slow 4G + hydration under CPU 4x).
+- SSR wins on seeing content; CSR wins on responding. Neither wins outright.
+- Server runs with `NODE_ENV=production` (`pnpm start`) to match the CSR production build.

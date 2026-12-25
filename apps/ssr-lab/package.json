@@ -8,7 +8,8 @@
     "lint": "eslint .",
     "hello": "tsx src/hello.ts",
     "dev": "tsx watch src/server.tsx",
-    "build": "vite build && vite build --ssr"
+    "build": "vite build && vite build --ssr",
+    "start": "NODE_ENV=production tsx src/server.tsx"
   },
   "dependencies": {
     "@lab/contracts": "workspace:*",
