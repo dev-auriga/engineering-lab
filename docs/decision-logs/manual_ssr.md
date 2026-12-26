@@ -48,3 +48,17 @@
   (JS download ≈ 93 kB gzip on Slow 4G + hydration under CPU 4x).
 - SSR wins on seeing content; CSR wins on responding. Neither wins outright.
 - Server runs with `NODE_ENV=production` (`pnpm start`) to match the CSR production build.
+
+
+- **Felt the gap:** clicked many times as soon as the list appeared; the button still showed 0.
+  Clicks before hydration are lost, not queued.
+
+
+## 2026-12-26 · SSG: render once at build time
+
+- `prerender.ts` fetches the data once, renders with the same `renderItems`, and writes `dist/static/items.html`.
+  The 1.5 s data wait moved from every request to one moment at build time.
+- Uses `parse` (not `safeParse`): bad data at build time is a bug, so the build should stop.
+- **TTFB: SSR 1.52 s → SSG ≈ 11 ms** (just a file read). I guessed "somewhere in between".
+- **Stale data:** after `POST /bump`, SSR showed v1, SSG still showed v0 until I prerender again. Predicted ✔.
+- `prerender` needs `mock-api` running, so it's a separate script, not part of `pnpm build` (CI has no API).

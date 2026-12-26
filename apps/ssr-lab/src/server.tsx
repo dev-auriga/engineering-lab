@@ -55,3 +55,8 @@ app.get("/items", async (_req, res)=> {
 app.listen(3001, () => {
   console.log("ssr-lab on http://localhost:3001");
 });
+
+
+app.get("/static-items", (_req, res) => {
+  res.sendFile("items.html", { root: "dist/static" });
+});
