@@ -2,6 +2,7 @@ import express from "express";
 import { renderToString } from "react-dom/server";
 import { App } from "./App";
 import { ItemsResponseSchema, type ItemsResponse } from "@lab/contracts";
+import { itemsDocument } from "./html";
 
 const entryPath = "../dist/server/entry-server.js";
 const { renderItems } = (await import(entryPath)) as {
@@ -35,21 +36,7 @@ async function buildItemHtml() {
   );
   const data = ItemsResponseSchema.parse(await response.json());
   const appHtml = renderItems(data);
-  return `
-    <!doctype html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <title>SSR lab - Items (ISR)</title>
-        <link rel="stylesheet" href="/items.css" />
-    </head>
-    <body>
-        <div id="root">${appHtml}</div>
-        <script>window.__ITEMS__ = ${JSON.stringify(data).replace(/</g, "\\u003c")}</script>
-        <script type="module" src="/items.js"></script>
-    </body>
-    </html>
-  `;
+  return itemsDocument("SSR lab - ISR Items", appHtml, data);
 }
 
 app.get("/", (_req, res) => {
@@ -82,19 +69,7 @@ app.get("/items", async (_req, res) => {
     return;
   }
   const html = renderItems(parsed.data);
-  res.send(
-    `<!doctype html>
-      <html lang="en">
-        <head>
-          <meta charset="UTF-8" />
-          <title>SSR lab - Items</title>
-          <link rel="stylesheet" href="/items.css" />
-        </head>
-        <body><div id="root">${html}</div>
-          <script>window.__ITEMS__ = ${JSON.stringify(parsed.data).replace(/</g, "\\u003c")}</script>
-          <script type="module" src="/items.js"></script>
-        </body>
-      </html>`,
+  res.send(itemsDocument("SSR lab - Items", html, parsed.data)
   );
 });
 
