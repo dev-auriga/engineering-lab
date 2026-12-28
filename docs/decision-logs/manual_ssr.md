@@ -62,3 +62,15 @@
 - **TTFB: SSR 1.52 s → SSG ≈ 11 ms** (just a file read). I guessed "somewhere in between".
 - **Stale data:** after `POST /bump`, SSR showed v1, SSG still showed v0 until I prerender again. Predicted ✔.
 - `prerender` needs `mock-api` running, so it's a separate script, not part of `pnpm build` (CI has no API).
+
+## 2026-12-28 · ISR: my own cache with a revalidate window (10s)
+
+- **Simple cache:** HIT 1.9 ms, MISS 1.5 s. When the page expired, the next visitor waited the full 1.5 s.
+- **Stale-while-revalidate:** expired page is served immediately (STALE, ~1–3 ms), and a re-render runs
+  in the background. The next visitor gets the new version (HIT). After the first visit, nobody waited for data.
+- Only one background re-render runs at a time (`regenerating`); if it fails, the old page keeps being served.
+- **Cost:** the visitor who triggers the refresh sees the old version once.
+- **Bug I hit:** the route set a header but never called `res.send`, so requests hung forever
+  (curl waited ~4 hours, status 000). Express doesn't end a request on its own.
+- **Compared:** SSR fresh but slow every time; SSG fast but stale until rebuild; ISR fast, and at most
+  about one revalidate window plus one visit out of date.
