@@ -132,3 +132,15 @@ still render `<html>`, which must come first, so React holds everything back.
 - **CSS name broke:** adding a third entry made Vite move the shared styles into `src.css`, so `/items.css`
   returned Express's HTML 404 ("MIME type text/html"). I didn't predict this. Fix: `cssCodeSplit: false` →
   one stable `style.css` for all pages. Trade-off: every page loads all CSS (< 1 kB here).
+
+### Streaming measured (production, Guest window, Slow 4G, CPU 4x, count 50, delay 1500, 5 runs, medians)
+| | CSR | SSR | Streaming |
+| --- | --- | --- | --- |
+| FCP | 1.92 s | 2.15 s | 1.20 s |
+| LCP / list visible | 3.55 s | 2.15 s | 1.59 s |
+| Buttons work | ≈ 1.92 s | 4.47 s | 3.54 s |
+| TTFB | 0.005 s | 1.52 s | 0.57 s (throttling adds a minimum delay; 3 ms unthrottled) |
+
+- Predicted FCP earlier than SSR, and FCP ≠ LCP (fallback first, list later): ✔ both.
+- Streaming paints first and shows content first. JS downloads during the data wait, so buttons work
+  ~0.9 s earlier than SSR. CSR still responds first.
