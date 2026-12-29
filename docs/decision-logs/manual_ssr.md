@@ -74,3 +74,42 @@
   (curl waited ~4 hours, status 000). Express doesn't end a request on its own.
 - **Compared:** SSR fresh but slow every time; SSG fast but stale until rebuild; ISR fast, and at most
   about one revalidate window plus one visit out of date.
+
+## 2026-12-28/29 · Streaming
+
+### What I tested and what happened
+| Experiment | Prediction | Result |
+| --- | --- | --- |
+| Plain HTTP: `res.write`, then `res.end` 2 s later | second piece 2 s after the first | ✔ curl -N showed exactly that |
+| React, Suspense at the top level (fragment) | heading + fallback first, list after 2 s | ✘ whole response after 2 s, no fallback (`<!--$-->`) |
+| Same, wrapped in a full `<html>` document | streams | ✔ shell after ~1 ms (`<!--$?-->` + fallback), list 2 s later |
+| Same, wrapped in a `<div>` | streams | ✔ streamed, so a full document isn't required |
+| Two boundaries: slow 3 s (first in JSX), fast 1 s | fast first; whole response ≈ 4 s | ✔ fast (`S:1`) arrived first. ✘ total ≈ 3 s: both waits start together |
+| One boundary around both lists | fast appears at 3 s, "like Promise.all" | ✔ fast HTML sent at 1 s but hidden; both revealed at 3 s; `real 3.015 s` |
+
+### Claude's misses (for the record)
+- **"Needs a full HTML document."** Wrong. The `<div>` test showed the cause is the Suspense boundary
+  sitting at the very top of the output, not the missing `<html>`.
+- **"It's `onAllReady` or `use()` outside Suspense."** Wrong. The code was correct; `onShellReady` fired after 5 ms.
+- **"An early `shell ready` log means it's streaming."** Wrong. React can call `onShellReady` and still hold the bytes.
+  Trust curl over the log.
+
+### How streaming works (from the output)
+- Shell first: everything outside Suspense, plus each fallback. `<!--$?-->` = boundary pending,
+  `<template id="B:0">` = where its content goes.
+- Later, in the same response: the content in a hidden `<div id="S:0">`, plus a tiny inline script
+  (`$RC("B:0","S:0")`) that swaps it in. HTML already sent can't be edited, so content is appended and moved.
+  No React bundle is needed for the swap, so content can appear before hydration.
+- Boundaries are revealed in the order their data arrives, not page order.
+- A boundary is revealed only when everything inside it is ready.
+
+### Why the fragment didn't stream
+Explanation from another source, not confirmed in React's docs: a boundary at the top level could
+still render `<html>`, which must come first, so React holds everything back.
+
+### Lessons
+- **Boundary placement decides what the user waits for together.** One boundary: one reveal, waits for the slowest.
+  Separate boundaries: each part appears when ready.
+- **Debugging:** log timestamps on the server, then compare with what curl receives.
+  That separated "React was slow" from "the bytes were held back".
+- **For real pages:** render the full `<html>` document; add `onShellError` (send a 500) and `onError` (log).

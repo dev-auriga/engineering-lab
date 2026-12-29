@@ -1,8 +1,9 @@
 import express from "express";
-import { renderToString } from "react-dom/server";
+import { renderToString, renderToPipeableStream } from "react-dom/server";
 import { App } from "./App";
 import { ItemsResponseSchema, type ItemsResponse } from "@lab/contracts";
 import { itemsDocument } from "./html";
+import { StreamPage } from "./StreamPage";
 
 const entryPath = "../dist/server/entry-server.js";
 const { renderItems } = (await import(entryPath)) as {
@@ -46,7 +47,7 @@ app.get("/", (_req, res) => {
     `<!doctype html>
       <html lang="en">
         <head>
-          <meta charset="UTF-8" />
+          <meta charSet="UTF-8" />
           <title>SSR lab</title>
         </head>
         <body><div id="root">${html}</div>
@@ -72,6 +73,37 @@ app.get("/items", async (_req, res) => {
   res.send(itemsDocument("SSR lab - Items", html, parsed.data)
   );
 });
+
+app.get("/stream-demo", (_req,res)=> {
+  res.setHeader("Content-Type", "text/html; charSet=utf-8");
+  res.write("<!doctype html><html><body><h1>Sent at once</h1>\n");
+  setTimeout(() => {
+    res.write("<p>Sent 2 seconds later</p>\n");
+    res.end("</body></html>\n");
+  }, 2000);
+})
+
+app.get("/stream-react", (_req, res)=> {
+  // const start = Date.now();
+  // const promise = new Promise<string[]>((resolve)=>{
+  //    setTimeout(() => {console.log(`data ready after ${Date.now() - start} ms`);
+  //    resolve(["one", "two", "three"])}, 2000);
+  // });
+  const delay = (ms: number, items: string[]) =>
+    new Promise<string[]>((resolve) => setTimeout(() => resolve(items), ms));
+
+  const {pipe} = renderToPipeableStream(
+  // <StreamPage promise={promise}/>
+  <StreamPage slow={delay(3000, ["slow"])} fast={delay(1000, ["fast"])} />
+  , {
+    
+  onShellReady() {
+      //  console.log(`shell ready after ${Date.now() - start} ms`);
+      res.setHeader("Content-Type", "text/html; charSet=utf-8");
+      pipe(res)
+    }
+  })
+})
 
 app.listen(3001, () => {
   console.log("ssr-lab on http://localhost:3001");
