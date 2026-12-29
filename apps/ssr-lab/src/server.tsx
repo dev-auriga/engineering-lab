@@ -4,10 +4,15 @@ import { App } from "./App";
 import { ItemsResponseSchema, type ItemsResponse } from "@lab/contracts";
 import { itemsDocument } from "./html";
 import { StreamPage } from "./StreamPage";
+import type { Writable } from "node:stream";
 
 const entryPath = "../dist/server/entry-server.js";
-const { renderItems } = (await import(entryPath)) as {
+const { renderItems, streamItems } = (await import(entryPath)) as {
   renderItems: (data: ItemsResponse) => string;
+  streamItems: (
+    promise: Promise<ItemsResponse>,
+    onShell: (pipe: (destination: Writable) => void) => void,
+  ) => void;
 };
 
 const REVALIDATE_MS = 10_000;
@@ -127,4 +132,14 @@ app.get("/isr-items", async (_req, res) => {
     res.setHeader("X-Cache", "HIT");
   }
   res.send(cache.html);
+});
+
+app.get("/stream-items", (_req, res) => {
+  const promise = fetch("http://localhost:4000/items?count=50&delay=1500")
+    .then((response) => response.json())
+    .then((json) => ItemsResponseSchema.parse(json));
+  streamItems(promise, (pipe) => {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    pipe(res);
+  });
 });

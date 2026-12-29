@@ -113,3 +113,11 @@ still render `<html>`, which must come first, so React holds everything back.
 - **Debugging:** log timestamps on the server, then compare with what curl receives.
   That separated "React was slow" from "the bytes were held back".
 - **For real pages:** render the full `<html>` document; add `onShellError` (send a 500) and `onError` (log).
+
+### Streaming the real ItemsPage (`/stream-items`)
+- Whole `ItemsPage` inside one Suspense (`use(promise)` in `ItemsWithData`); the fetch starts, React gets the promise.
+- **TTFB 1.52 s (SSR) → 3.1 ms**; the 1.5 s moved into Content Download (1.51 s).
+  I guessed TTFB would stay ≈ 1.5 s. ✘
+- The user sees "Loading items..." at once instead of a blank tab; the list arrives at ≈ 1.5 s.
+- Not done yet: no client JS on this page (buttons don't work); heading and buttons wait with the list
+  because the whole page is inside one boundary.
