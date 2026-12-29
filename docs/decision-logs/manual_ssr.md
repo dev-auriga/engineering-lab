@@ -121,3 +121,14 @@ still render `<html>`, which must come first, so React holds everything back.
 - The user sees "Loading items..." at once instead of a blank tab; the list arrives at ≈ 1.5 s.
 - Not done yet: no client JS on this page (buttons don't work); heading and buttons wait with the list
   because the whole page is inside one boundary.
+
+### Hydrating the streamed page
+- **Puzzle:** the browser needs the data to hydrate, but in streaming the data arrives last.
+- **Fix:** the streamed part (`ItemsContent`, shared by server and client) includes a small
+  `<script>window.__ITEMS__ = ...</script>`. The client loads as `<script type="module">`, which runs only after
+  the whole HTML is parsed, i.e. after the stream ends. Buttons work, no mismatch.
+- **Limit:** buttons work only after the whole stream finishes. Frameworks hydrate each boundary as it arrives
+  (selective hydration).
+- **CSS name broke:** adding a third entry made Vite move the shared styles into `src.css`, so `/items.css`
+  returned Express's HTML 404 ("MIME type text/html"). I didn't predict this. Fix: `cssCodeSplit: false` →
+  one stable `style.css` for all pages. Trade-off: every page loads all CSS (< 1 kB here).

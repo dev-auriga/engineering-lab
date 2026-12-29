@@ -7,7 +7,7 @@ export function itemsDocument(title: string, appHtml: string, data: ItemsRespons
   <head>
     <meta charset="UTF-8" />
     <title>${title}</title>
-    <link rel="stylesheet" href="/items.css" />
+    <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <div id="root">${appHtml}</div>

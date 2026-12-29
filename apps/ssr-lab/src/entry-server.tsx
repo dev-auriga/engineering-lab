@@ -3,6 +3,7 @@ import { ItemsPage } from "@lab/feature-items";
 import type { ItemsResponse } from "@lab/contracts";
 import { Suspense, use } from "react";
 import type { Writable } from "stream";
+import { ItemsContent } from "./ItemsContent";
 
 export function renderItems(data: ItemsResponse) {
   return renderToString(
@@ -17,10 +18,8 @@ export function renderItems(data: ItemsResponse) {
 function ItemsWithData({ promise }: { promise: Promise<ItemsResponse> }) {
   const data = use(promise);
   return (
-    <ItemsPage
-      apiBaseUrl="http://localhost:4000"
-      count={50}
-      initialData={data}
+    <ItemsContent
+      data={data}
     />
   );
 }
@@ -31,7 +30,8 @@ function ItemsDocument({ promise }: { promise: Promise<ItemsResponse> }) {
       <head>
         <meta charSet="UTF-8" />
         <title>Streamed items</title>
-        <link rel="stylesheet" href="/items.css" />
+        <link rel="stylesheet" href="/style.css" />
+        <script type="module" src="/items-stream.js"></script>
       </head>
       <body>
         <div id="root">
