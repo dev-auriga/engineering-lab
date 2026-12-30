@@ -50,3 +50,8 @@ For a public insurance product page I'd mix strategies by section:
 - **Not plain SSR:** with a slow API every visitor waits (blank tab ~1.5 s, buttons at 4.5 s in my test).
 - **Not plain SSG:** prices or terms could go stale until the next build.
 - Interactivity is about JS size, not the rendering strategy (buttons ≈ 3.5 s for SSG, ISR and streaming).
+
+- **Better: ISR + streaming.** Cached static shell (product details) served instantly; personalised parts
+  (quote, policy) streamed into Suspense boundaries per request. Next.js: Partial Prerendering (check status).
+  Order: cached shell with fallbacks → streamed parts swap in → hydration makes it interactive.
+  My hand-built version can't do this: it caches or streams the whole page, not parts.
