@@ -50,3 +50,5 @@
 ## 2026-12-24 · [Manual SSR, part 2: real data on the server](./decision-logs/manual_ssr.md)
 
 ## 2026-12-29 · [Rendering strategies: summary](./decision-logs/rendering.md)
+
+## 2026-12-30 · [Next.js app in the monorepo (`apps/next-lab`)](./decision-logs/next-js.md)
