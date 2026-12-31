@@ -255,6 +255,12 @@ importers:
 
   apps/next-lab:
     dependencies:
+      '@lab/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@lab/feature-items':
+        specifier: workspace:*
+        version: link:../../packages/feature-items
       next:
         specifier: 16.5.3
         version: 16.5.3(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

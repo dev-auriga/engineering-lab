@@ -11,3 +11,16 @@
   config is `.mjs` because Next's package isn't `"type": "module"`.
 - Turbo `build` outputs now include `.next/**` (minus `.next/cache`): second build FULL TURBO.
 - The starter page built as `○ (Static)`: Next chose SSG by itself.
+
+
+### ItemsPage in Next
+- **Server Components by default.** `ItemsPage` uses hooks, so importing it into `page.tsx` failed.
+  Fix: a small `"use client"` wrapper (`ItemsClient`) in the app; the shared package stays framework-free.
+- Data in `useEffect` → HTML had "Loading..." (SSR shell + CSR data), same as my first SSR attempt.
+- `async` Server Component fetches first and passes `initialData`; Next sends the props in the RSC payload
+  (`self.__next_f`), its version of my `window.__ITEMS__`.
+- **Production build refused to guess:** uncached fetch outside Suspense → error with three choices:
+  [stream] Suspense, [cache] `"use cache"`, [block] `export const instant = false`.
+  These map to my streaming, SSG/ISR and SSR. Dev server didn't complain; only the build did.
+  I guessed "it will simply render it like SSR". ✘
+- `instant = false` on `/items-ssr` → `ƒ (Dynamic)`: SSR.

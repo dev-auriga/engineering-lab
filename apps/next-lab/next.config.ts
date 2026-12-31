@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  transpilePackages: ["@lab/feature-items", "@lab/contracts"],
 };
 
 export default nextConfig;

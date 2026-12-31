@@ -2,7 +2,7 @@ import express from 'express';
 import { BumpResponseSchema, ItemsQuerySchema, ItemsResponseSchema } from '@lab/contracts';
 
 const APP_PORT = 4000;
-const ALLOWED_ORIGINS = ["http://localhost:5173", "http://localhost:4173"];
+const ALLOWED_ORIGINS = ["http://localhost:5173", "http://localhost:4173", "http://localhost:3000", "http://localhost:3001"];
 
 const app = express()
 
