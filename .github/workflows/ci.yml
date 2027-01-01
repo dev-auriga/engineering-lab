@@ -16,6 +16,15 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Start mock-api (needed for static pages)
+        run: pnpm --filter mock-api start &
+      - name: Wait for mock-api to be ready
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:4000/health && exit 0
+            sleep 1
+          done
+          echo "mock-api did not start" && exit 1
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

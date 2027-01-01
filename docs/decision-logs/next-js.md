@@ -24,3 +24,13 @@
   These map to my streaming, SSG/ISR and SSR. Dev server didn't complain; only the build did.
   I guessed "it will simply render it like SSR". ✘
 - `instant = false` on `/items-ssr` → `ƒ (Dynamic)`: SSR.
+
+- **`"use cache"` on the fetch → `○ (Static)`, Revalidate 15m, Expire 1y.** That's ISR with Next's default
+  timings: stale page served after 15 min while it re-renders in the background. Build took ~1.5 s longer
+  (the API call at build time). Predicted static ✔.
+- **Build-time data trap:** a build without `mock-api` passed on my laptop only because Next reused the saved
+  result in `.next`. After `rm -rf .next` it failed (`ECONNREFUSED`), which is what CI would see.
+  Static generation needs its data source at build time.
+- **Decision:** CI starts `mock-api` (new `start` script, no watch) and waits for `/health` before building.
+  Rejected: not prerendering (loses SSG/ISR) and fake build data (misleading).
+- Turborepo can't see the API data, so a local cached build may replay old data. CI always builds fresh.
