@@ -34,3 +34,11 @@
 - **Decision:** CI starts `mock-api` (new `start` script, no watch) and waits for `/health` before building.
   Rejected: not prerendering (loses SSG/ISR) and fake build data (misleading).
 - Turborepo can't see the API data, so a local cached build may replay old data. CI always builds fresh.
+
+- **`cacheLife({ revalidate: 10, expire: 3600 })` → `○`, 10s / 1h** (`/items-isr`).
+  Test after `POST /bump`: first reload after the window = old version (stale, refresh starts in the background),
+  next reload = new version. Same as my hand-built ISR. Predicted ✔.
+  Cache header seen: ... (e.g. `x-nextjs-cache: STALE` / `HIT`).
+- Dev server skips caching; ISR must be tested with `next build` + `next start`.
+- Hand-built ISR needed a cache variable, a `regenerating` guard and a background refresh;
+  Next needs `"use cache"` + `cacheLife`. What Next hides: where the cache lives and when it refreshes.
