@@ -98,3 +98,38 @@ Production (`next start`), Guest window, Slow 4G, CPU 4x, count 50, delay 1500, 
 - My first "SSR" runs were on `/items-isr`. Check the URL and the document row before recording.
 - Claude misread the timeline's "L" marker as LCP; "L" is the load event (CSR numbers came from the
   LCP panel, so they stand).
+
+
+### Wrap-up: what Next did for me, and what it hides
+
+**Did for me (I wrote all of this by hand in `ssr-lab`)**
+| Hand-built | In Next |
+| --- | --- |
+| Vite server build so Node can load CSS | built in |
+| `window.__ITEMS__` data script + escaping | RSC payload, automatic |
+| Separate client entry per page + `hydrateRoot` | `"use client"` boundary |
+| `prerender.ts` script | automatic at build (`○`) |
+| Cache variable, `regenerating` guard, background refresh | `"use cache"` + `cacheLife` |
+| `renderToPipeableStream`, data script for streamed parts | `<Suspense>` around an async component |
+| Stable CSS/JS file names and links | automatic |
+
+**Added on top**
+- Streams the `<head>` even for "blocking" pages, so CSS/JS download during the data wait.
+- Static shell + streamed dynamic parts on one page (`◐`), which my hand-built version couldn't do.
+- Refuses to build a page with uncached data until I choose stream, cache or block.
+
+**Hides or costs**
+- Where the cache lives and when it refreshes: invisible unless I test with `next build` + `next start`.
+- Dev server behaves differently from production (skips caching, didn't raise the build error).
+- ~78 kB more JS (router + runtime).
+- Static pages still need their data source at build time (my `.next` leftover trap).
+- Its own `tsconfig`, lint quirks (`.mjs`), and a standalone setup to clean up in a monorepo.
+
+**My take: when I wouldn't use Next**
+- Highly interactive apps where SEO and first paint don't matter (dashboards, internal tools, standalone apps):
+  React + Vite, with a backend or a service like Firebase/Supabase. My numbers: CSR buttons worked first
+  (≈1.92 s) with the least JS (≈93 kB vs 171 kB).
+- When static hosting is enough: a Vite build is plain files; Next's SSR/ISR/streaming need a server.
+- When a CMS already renders the pages (like **AEM**): React adds interactivity; Next would duplicate it.
+- **Use Next for** public pages that need SEO and fast content, mixed strategies per page,
+  and small backend routes next to the pages. A real backend stays separate ([NestJS, ADR 0002](../adr/0002-nestjs-over-django.md)).
