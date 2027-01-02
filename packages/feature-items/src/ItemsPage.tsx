@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ItemsResponseSchema, type ItemsResponse } from "@lab/contracts";
+import type { ItemsResponse } from "@lab/contracts";
+import { getItems } from "@lab/api-client";
 import styles from "./ItemsPage.module.css";
 import Counter from "./Counter";
 
@@ -19,43 +20,18 @@ function ItemsPage({ apiBaseUrl, count = 50, delay = 0, initialData }: Props) {
 
   // useEffect: fetch `${apiBaseUrl}/items?count=${count}`, then check the JSON
   //            with the schema (data from the network is a stranger: parse or safeParse?)
-  useEffect(() => {
-    if (initialData) return;
-    const fetchData = async () => {
-      try {
-        const response = await fetch(
-          `${apiBaseUrl}/items?count=${count}&delay=${delay}`,
-        );
-        // Error handling for non-200 responses
-        if (!response.ok) {
-          setApiState({
-            status: "error",
-            error: `HTTP error! status: ${response.status}`,
-          });
-          return;
-        }
-        const json = await response.json();
-        // Validate the JSON against the schema
-        const parsed = ItemsResponseSchema.safeParse(json);
-        if (parsed.success) {
-          setApiState({
-            status: "success",
-            data: parsed.data,
-          });
-        } else {
-          setApiState({
-            status: "error",
-            error: "Invalid data format",
-          });
-        }
-      } catch (error) {
-        setApiState({
-          status: "error",
-          error: (error as Error).message,
-        });
+  useEffect(()=>{
+    if (initialData) {
+      return;
+    }
+    const controller = new AbortController();
+    getItems({baseUrl: apiBaseUrl, count, delay, signal: controller.signal}).then((data)=>setApiState({status: "success", data})).catch((error: unknown)=>{
+      if (controller.signal.aborted) {
+        return;
       }
-    };
-    fetchData();
+        setApiState({status: "error", error: (error as Error).message});
+  });
+  return () => controller.abort();
   }, [apiBaseUrl, count, delay, initialData]);
 
   useEffect(() => {

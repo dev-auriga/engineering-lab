@@ -10,3 +10,16 @@ styles, records a performance mark. Only a few are about showing items.
 
 **Problem:** a second feature (`orders`) would have to copy the fetching code, because it lives inside a component.
 **Next:** move data access into its own package that any feature can import.
+
+### Data access in its own package (`@lab/api-client`)
+- `getItems({ baseUrl, count, delay, signal })`: URL, fetch, status check, schema validation.
+  No React, so any feature, app or server code can use it.
+- Failures are typed: `ApiError` with `kind` = `http` | `invalid` | `network`.
+- `ItemsPage` now calls it, and cancels the request in the effect cleanup (`AbortController`),
+  so a late answer can't overwrite newer state. The old code had no such protection.
+- **Config drift caught:** csr-vite's template tsconfig has `erasableSyntaxOnly`; it rejected
+  `public readonly` constructor fields in api-client (syntax that generates JS, so type-stripping tools
+  can't run it). Fix: plain field + assignment, and `erasableSyntaxOnly: true` in the shared `base.json`,
+  so each package's own typecheck enforces it.
+- Bundle 93.01 → 93.15 kB: moving code into a package doesn't change what the browser downloads.
+  Predicted "about the same" ✔.

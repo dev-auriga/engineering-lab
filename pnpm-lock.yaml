@@ -348,6 +348,22 @@ importers:
         specifier: ^26.6.6
         version: 26.6.6
 
+  packages/api-client:
+    dependencies:
+      '@lab/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+    devDependencies:
+      '@lab/config-eslint':
+        specifier: workspace:*
+        version: link:../config-eslint
+      '@lab/config-tsconfig':
+        specifier: workspace:*
+        version: link:../config-tsconfig
+      eslint:
+        specifier: ^10.15.0
+        version: 10.15.0
+
   packages/config-eslint:
     dependencies:
       '@eslint/js':
@@ -386,6 +402,9 @@ importers:
 
   packages/feature-items:
     dependencies:
+      '@lab/api-client':
+        specifier: workspace:*
+        version: link:../api-client
       '@lab/contracts':
         specifier: workspace:*
         version: link:../contracts
