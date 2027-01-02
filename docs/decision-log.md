@@ -52,3 +52,5 @@
 ## 2026-12-29 · [Rendering strategies: summary](./decision-logs/rendering.md)
 
 ## 2026-12-30 · [Next.js app in the monorepo (`apps/next-lab`)](./decision-logs/next-js.md)
+
+## 2027-01-02 · [Frontend architecture, part 1: the starting map](./decision-logs/frontend-architecture.md)
