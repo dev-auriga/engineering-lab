@@ -67,3 +67,34 @@
 | `<Suspense>` + async component | ◐ Partial Prerender | streaming `/stream-items` + static shell |
 
 Next won't build a page with uncached data until I choose one of these.
+
+### Next measured
+Production (`next start`), Guest window, Slow 4G, CPU 4x, count 50, delay 1500, 5 runs, medians.
+
+| | Hand-built SSR | Next SSR | Next ISR (cached) | Hand-built streaming | Next streaming (◐) |
+| --- | --- | --- | --- | --- | --- |
+| TTFB | 1.52 s | 0.57 s | 0.57 s | 0.57 s | 0.57 s |
+| FCP | 2.15 s | 1.59 s | 1.38 s | 1.20 s | 1.37 s |
+| LCP | 2.15 s | 1.59 s | 1.38 s | 1.59 s (list) | 1.37 s (shell heading)¹ |
+| Buttons work | 4.47 s | 3.35 s | 2.68 s | 3.54 s | 2.96 s |
+| JS transferred | ≈ 93 kB | 171 kB | 171 kB | ≈ 93 kB | 171 kB |
+
+¹ With the heading moved inside Suspense: LCP 1.66 s (list arrival), 1 run.
+
+**What the numbers show**
+- **Next's "blocking" SSR still streams the `<head>` first:** Waiting 566 ms, Content Download 976 ms.
+  The browser downloads CSS/JS during the data wait, so LCP and buttons beat my SSR despite ~78 kB more JS.
+- **Next streaming, LCP measured the shell.** The large heading in the shell stayed the largest element,
+  so LCP never moved to the list. LCP isn't comparable across pages with different shells.
+- **Test:** heading moved inside Suspense → FCP 1.34 s, LCP 1.66 s (list arrival, close to my 1.59 s),
+  buttons 2.94 s. Confirms the explanation. In a real page I'd keep the heading outside, so users see it at once.
+- **Next streaming vs mine:** list appears at about the same time; buttons work ~0.6 s earlier.
+
+**Predictions**
+- Next SSR "same or a bit faster": ✔ faster.
+- Next streaming "about the same as mine": ✔ roughly (buttons earlier; LCP needed the same shell to compare).
+
+**Measuring mistakes**
+- My first "SSR" runs were on `/items-isr`. Check the URL and the document row before recording.
+- Claude misread the timeline's "L" marker as LCP; "L" is the load event (CSR numbers came from the
+  LCP panel, so they stand).
