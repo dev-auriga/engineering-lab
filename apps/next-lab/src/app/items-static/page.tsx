@@ -1,13 +1,13 @@
-import { ItemsResponseSchema } from "@lab/contracts";
 import { ItemsClient } from "../items-ssr/ItemsClient";
+import { API_BASE_URL } from "@/lib/api";
+import { getItems as getApiItems } from "@lab/api-client";
 
 async function getItems() {
   "use cache";
-  const response = await fetch("http://localhost:4000/items?count=50&delay=1500");
-  return ItemsResponseSchema.parse(await response.json());
+  return await getApiItems({ baseUrl: API_BASE_URL, count: 50, delay: 1500 });
 }
 
 export default async function Page() {
   const data = await getItems();
-  return <ItemsClient apiBaseUrl="http://localhost:4000" count={50} initialData={data} />;
+  return <ItemsClient apiBaseUrl={API_BASE_URL} count={50} initialData={data} />;
 }

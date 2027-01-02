@@ -1,11 +1,11 @@
-import { ItemsResponseSchema } from "@lab/contracts";
 import { ItemsClient } from "../items-ssr/ItemsClient";
 import { Suspense } from "react";
+import { API_BASE_URL } from "@/lib/api";
+import { getItems } from "@lab/api-client";
 
 async function ItemsWithData() {
-    const response = await fetch("http://localhost:4000/items?count=50&delay=1500");
-    const data = ItemsResponseSchema.parse(await response.json());
-    return <ItemsClient apiBaseUrl="http://localhost:4000" count={50} initialData={data} />;
+    const data = await getItems({ baseUrl: API_BASE_URL, count: 50, delay: 1500 });
+    return <ItemsClient apiBaseUrl={API_BASE_URL} count={50} initialData={data} />;
 }
 
 export default async function Page() {

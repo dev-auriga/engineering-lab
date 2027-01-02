@@ -10,6 +10,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@lab/api-client": "workspace:*",
     "@lab/contracts": "workspace:*",
     "@lab/feature-items": "workspace:*",
     "next": "16.5.3",

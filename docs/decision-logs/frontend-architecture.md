@@ -23,3 +23,8 @@ styles, records a performance mark. Only a few are about showing items.
   so each package's own typecheck enforces it.
 - Bundle 93.01 → 93.15 kB: moving code into a package doesn't change what the browser downloads.
   Predicted "about the same" ✔.
+
+- **next-lab uses api-client** in all four pages; the API address lives in one place
+  (`src/lib/api.ts`, `API_BASE_URL` env var with a localhost default).
+  Route table unchanged: Next decides ○/ƒ/◐ from the kind of data access, not where the fetch is written.
+  Predicted ✔.
