@@ -28,3 +28,11 @@ styles, records a performance mark. Only a few are about showing items.
   (`src/lib/api.ts`, `API_BASE_URL` env var with a localhost default).
   Route table unchanged: Next decides ○/ƒ/◐ from the kind of data access, not where the fetch is written.
   Predicted ✔.
+
+- **ssr-lab uses api-client** in all four places (`/items`, ISR, streaming, `prerender.ts`).
+  Before: three different failure behaviours (502 with zod issues, a 500 from `parse`, a rejected promise in the stream).
+  Now one failure type, `ApiError`.
+- `/items` maps `ApiError` to **502 Bad Gateway** ("the service behind me failed"), other errors are re-thrown as bugs.
+  With mock-api stopped: `502 … (network)`. Predicted ✔.
+- "Connection refused" (nothing listening) ≠ 502 (my server answered; the one behind it failed).
+- Open: ISR and streaming routes don't map `ApiError` to a friendly response yet.

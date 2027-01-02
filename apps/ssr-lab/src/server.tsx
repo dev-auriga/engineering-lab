@@ -1,10 +1,12 @@
 import express from "express";
 import { renderToString, renderToPipeableStream } from "react-dom/server";
 import { App } from "./App";
-import { ItemsResponseSchema, type ItemsResponse } from "@lab/contracts";
+import { type ItemsResponse } from "@lab/contracts";
 import { itemsDocument } from "./html";
 import { StreamPage } from "./StreamPage";
 import type { Writable } from "node:stream";
+import { ApiError, getItems } from "@lab/api-client";
+import { API_BASE_URL } from "./config";
 
 const entryPath = "../dist/server/entry-server.js";
 const { renderItems, streamItems } = (await import(entryPath)) as {
@@ -37,10 +39,7 @@ const app = express();
 app.use(express.static("dist/client"));
 
 async function buildItemHtml() {
-  const response = await fetch(
-    "http://localhost:4000/items?count=50&delay=1500",
-  );
-  const data = ItemsResponseSchema.parse(await response.json());
+  const data = await getItems({baseUrl: API_BASE_URL, count: 50, delay: 1500});
   const appHtml = renderItems(data);
   return itemsDocument("SSR lab - ISR Items", appHtml, data);
 }
@@ -64,19 +63,17 @@ app.get("/", (_req, res) => {
 });
 
 app.get("/items", async (_req, res) => {
-  const response = await fetch(
-    "http://localhost:4000/items?count=50&delay=1500",
-  );
-  const parsed = ItemsResponseSchema.safeParse(await response.json());
-  if (!parsed.success) {
-    res
-      .status(502)
-      .json({ error: "Invalid data from API", issues: parsed.error.issues });
-    return;
+  try {
+    const data = await getItems({baseUrl: API_BASE_URL, count: 50, delay: 1500});
+    res.send(itemsDocument("SSR lab - Items", renderItems(data), data));
   }
-  const html = renderItems(parsed.data);
-  res.send(itemsDocument("SSR lab - Items", html, parsed.data)
-  );
+  catch (error) {
+    if (error instanceof ApiError) {
+      res.status(502).send(`Items are unavailable right now (${error.kind}).`);
+      return;
+    }
+    throw error;
+  }
 });
 
 app.get("/stream-demo", (_req,res)=> {
@@ -135,9 +132,7 @@ app.get("/isr-items", async (_req, res) => {
 });
 
 app.get("/stream-items", (_req, res) => {
-  const promise = fetch("http://localhost:4000/items?count=50&delay=1500")
-    .then((response) => response.json())
-    .then((json) => ItemsResponseSchema.parse(json));
+  const promise = getItems({baseUrl: API_BASE_URL, count: 50, delay: 1500});
   streamItems(promise, (pipe) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     pipe(res);
